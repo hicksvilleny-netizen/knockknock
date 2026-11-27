@@ -329,7 +329,7 @@
 
       rows.forEach(row => {
         if (!row || row.length < 6) return;
-        const [timestamp, studentId, studentName, subjects, days, action] = row;
+        const [timestamp, studentId, studentName, subjects, days, action, , avatarFile] = row;
         const id = String(studentId).trim();
         
         if (dismissedIds.has(id)) return;
@@ -371,6 +371,7 @@
             subjects: parseInt(subjects) || 1,
             days: parseInt(days) || 2,
             action: String(action).trim().toLowerCase(),
+            avatarFile: avatarFile ? String(avatarFile).trim() : '',
             checkInTime: time,
             timestamp: time
           };
@@ -414,7 +415,10 @@
         const offset = circumference - (percent / 100) * circumference;
         const color = isDone ? '#ff4b4b' : getColorForName(student.name);
         const initials = getInitials(student.name);
-
+        
+        const avatarSrc = student.avatarFile
+          ? `avatars/${encodeURIComponent(student.avatarFile)}`
+          : `avatars/${encodeURIComponent(student.id)}.png`;
         const card = document.createElement('div');
         card.className = `card ${isDone ? 'completed' : ''}`;
 
@@ -444,21 +448,14 @@
               <circle class="circle-bg" cx="60" cy="60" r="${radius}" />
               <circle class="circle-progress" cx="60" cy="60" r="${radius}" stroke="${color}" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" />
             </svg>
-            <div class="avatar-circle">
+          <div class="avatar-circle">
               <img
-                src="avatars/${encodeURIComponent(student.id)}.png"
+                src="${avatarSrc}"
                 alt="${initials}"
-                onerror="
-                  if (!this.dataset.triedJpg) {
-                    this.dataset.triedJpg = '1';
-                    this.src = 'avatars/${encodeURIComponent(student.id)}.jpg';
-                  } else {
-                    this.remove();
-                  }
-                "
+                onerror="this.remove();"
               />
               <span class="avatar-initials">${initials}</span>
-            </div>
+            </div> 
           </div>
           <div class="name-label" title="${student.name}">${student.name}</div>
           <div class="card-footer">
